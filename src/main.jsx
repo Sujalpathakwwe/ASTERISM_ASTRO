@@ -35,6 +35,8 @@ import ZodiacWheel from "./ZodiacWheel.jsx";
 import { supabase } from "./lib/supabase";
 
 import "./styles.css";
+import "./about.css";
+import aboutHtml from "../about.html?raw";
 import "./contact.css";
 import "./consultations.css";
 import consultationHtml from "./consultations.html?raw";
@@ -2070,6 +2072,7 @@ useEffect(() => {
     const source =
       file === "contact.html"
         ? contactPageHtml
+        : file === "about.html" ? aboutHtml
         : file === "consultations.html" ? consultationHtml : pages[file];
 
 
