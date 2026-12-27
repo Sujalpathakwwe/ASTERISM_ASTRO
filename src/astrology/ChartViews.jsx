@@ -950,7 +950,7 @@ export function AstroMap({
             </p>
           ))}
         </article>
-        <article className="astro-report-card comparison-card comparison-card-wide">
+        <article className="astro-report-card comparison-card comparison-card-wide" data-count={comparisonResults.length}>
           <span className="studio-kicker">CITY COMPARISON</span>
           <h3>Compare up to five locations across every aspect</h3>
           {comparisonResults.length ? (
