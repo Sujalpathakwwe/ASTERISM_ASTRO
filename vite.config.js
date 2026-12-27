@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { consultationLinks } from "./src/consultationLinks.js";
 import react from "@vitejs/plugin-react";
 import { readFileSync, readdirSync } from "fs";
 import { resolve } from "path";
@@ -15,6 +16,7 @@ const htmlPages = Object.fromEntries(
 export default defineConfig({
   plugins: [
     react(),
+    { name: "consultation-links", transformIndexHtml: (html) => consultationLinks(html) },
     {
       name: "copy-legacy-header-script",
       generateBundle() {

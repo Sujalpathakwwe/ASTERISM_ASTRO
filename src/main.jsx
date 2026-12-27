@@ -36,6 +36,9 @@ import { supabase } from "./lib/supabase";
 
 import "./styles.css";
 import "./contact.css";
+import "./consultations.css";
+import consultationHtml from "./consultations.html?raw";
+import { consultationLinks } from "./consultationLinks.js";
 
 
 /* =========================================================
@@ -43,7 +46,7 @@ import "./contact.css";
 ========================================================= */
 
 const files = new Set(
-  Object.keys(pages)
+  [...Object.keys(pages), "consultations.html"]
 );
 
 // Keep one wheel root per real DOM host. The homepage HTML can be rebuilt
@@ -1727,6 +1730,12 @@ useEffect(() => {
       location.pathname
     );
 
+  useEffect(() => {
+    if (["/services","/services.html","/pricing","/pricing.html","/consultations.html"].includes(currentPath)) {
+      navigate("/consultations" + location.search + location.hash, { replace: true });
+    }
+  }, [currentPath, location.search, location.hash, navigate]);
+
   // The standalone planet pages link back to index.html, while
   // client-side navigation uses /. Both addresses are the homepage.
   const isHomePage =
@@ -2061,7 +2070,7 @@ useEffect(() => {
     const source =
       file === "contact.html"
         ? contactPageHtml
-        : pages[file];
+        : file === "consultations.html" ? consultationHtml : pages[file];
 
 
     if (!source) {
@@ -2086,12 +2095,12 @@ useEffect(() => {
 
     /* =====================================================
        PRICING CURRENCY
-       Apply the detected currency to the parsed pricing page
+       Apply the detected currency to the combined consultations page
        before it is injected into the React DOM. INR is already
        present in the HTML as the instant fallback.
     ===================================================== */
     if (
-      file === "pricing.html" &&
+      file === "consultations.html" &&
       detectedCountry?.code
     ) {
       const isIndia =
@@ -2436,8 +2445,7 @@ accountLink.textContent =
     }
 
     setHtml(
-      doc.body?.innerHTML ||
-      ""
+      consultationLinks(doc.body?.innerHTML || "")
     );
 
 
@@ -4035,9 +4043,9 @@ useEffect(() => {
 
                 <button
                   type="button"
-                  data-mobile-route="/services"
+                  data-mobile-route="/consultations"
                 >
-                  Services
+                  Consultations
                 </button>
 
 
@@ -4049,12 +4057,7 @@ useEffect(() => {
                 </button>
 
 
-                <button
-                  type="button"
-                  data-mobile-route="/pricing"
-                >
-                  Pricing
-                </button>
+
 
 
                 <button

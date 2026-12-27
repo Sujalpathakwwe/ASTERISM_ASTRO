@@ -4,5 +4,32 @@
       "source": "/((?!assets/).*)",
       "destination": "/index.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/services",
+      "destination": "/consultations",
+      "permanent": true
+    },
+    {
+      "source": "/services.html",
+      "destination": "/consultations",
+      "permanent": true
+    },
+    {
+      "source": "/pricing",
+      "destination": "/consultations",
+      "permanent": true
+    },
+    {
+      "source": "/pricing.html",
+      "destination": "/consultations",
+      "permanent": true
+    },
+    {
+      "source": "/consultations.html",
+      "destination": "/consultations",
+      "permanent": true
+    }
   ]
 }

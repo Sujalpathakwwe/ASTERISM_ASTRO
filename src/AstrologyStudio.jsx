@@ -2078,9 +2078,8 @@ function StudioHeader({
   };
   const links = [
     ["Home", "/"],
-    ["Services", "/services"],
+    ["Consultations", "/consultations"],
     ["About", "/about"],
-    ["Pricing", "/pricing"],
     ["Testimonials", "/testimonials"],
     ["Blog", "/blog"],
     ["Contact", "/contact"],
@@ -2237,16 +2236,16 @@ function StudioFooter({ navigate }) {
         </div>
         <div>
           <h4>Services</h4>
-          <a href="/services" onClick={(event) => go(event, "/services")}>
+          <a href="/consultations" onClick={(event) => go(event, "/consultations")}>
             Palmistry
           </a>
-          <a href="/services" onClick={(event) => go(event, "/services")}>
+          <a href="/consultations" onClick={(event) => go(event, "/consultations")}>
             Vedic Astrology
           </a>
-          <a href="/services" onClick={(event) => go(event, "/services")}>
+          <a href="/consultations" onClick={(event) => go(event, "/consultations")}>
             Relationship Analysis
           </a>
-          <a href="/services" onClick={(event) => go(event, "/services")}>
+          <a href="/consultations" onClick={(event) => go(event, "/consultations")}>
             Career &amp; Finance
           </a>
         </div>
@@ -2255,8 +2254,8 @@ function StudioFooter({ navigate }) {
           <a href="/about" onClick={(event) => go(event, "/about")}>
             About Us
           </a>
-          <a href="/pricing" onClick={(event) => go(event, "/pricing")}>
-            Pricing
+          <a href="/consultations" onClick={(event) => go(event, "/consultations")}>
+            Consultations
           </a>
           <a
             href="/testimonials"
