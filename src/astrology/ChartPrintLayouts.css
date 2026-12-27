@@ -85,3 +85,44 @@
     overflow: visible !important;
   }
 }
+
+.bnn-report .bnn-sheet { display: none; }
+@media print {
+  .chart-studio-page .vedic-report-section.vedic-bnn-section { padding: 0 !important; border: 0 !important; }
+  .bnn-report .bnn-screen { display: none !important; }
+  .bnn-report .bnn-sheet {
+    display: flex; flex-direction: column; box-sizing: border-box;
+    min-height: 278mm; padding: 12mm 0 4mm; color: #241f18;
+  }
+  .bnn-sheet + .bnn-sheet { page-break-before: always; break-before: page; }
+  .bnn-sheet > header { margin-bottom: 4mm; }
+  .bnn-sheet > header strong { font-size: 9px; letter-spacing: .15em; color: #805917; }
+  .bnn-sheet > header h3 { margin: 1mm 0; font: bold 20px Georgia, serif; }
+  .bnn-sheet > header p { margin: 0; font-size: 10px; }
+  .vedic-bnn-section .bnn-sheet .bnn-cards {
+    display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+    gap: 3mm !important;
+  }
+  .vedic-bnn-section .bnn-sheet[data-columns="2"] .bnn-cards {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+  .vedic-bnn-section .bnn-sheet .bnn-cards article {
+    display: block !important; width: auto !important; margin: 0 !important;
+    min-height: 65mm !important; padding: 3mm !important;
+  }
+  .vedic-bnn-section .bnn-sheet .bnn-cards article > span {
+    font: bold 10px/1.2 Georgia,serif !important; color: #765218 !important;
+  }
+  .vedic-bnn-section .bnn-sheet .bnn-cards article > b { margin: 1mm 0 !important; color: #241f18 !important; }
+  .vedic-bnn-section .bnn-sheet .bnn-cards article > small {
+    display:block; margin: 1mm 0 0 !important; padding-top: 1mm !important;
+    color:#62533d !important; font-size: 9px !important;
+  }
+  .vedic-bnn-section .bnn-sheet .bnn-cards article > p,
+  .vedic-bnn-section .bnn-sheet .studio-disclaimer p {
+    color: #332f29 !important; font: 9.5px/1.3 Arial,sans-serif !important; margin: 1.5mm 0 0 !important;
+  }
+  .vedic-bnn-section .bnn-sheet[data-columns="2"] .bnn-cards article > p { font-size: 11px !important; }
+  .bnn-sheet .studio-disclaimer b { font-size: 11px; }
+  .bnn-sheet .bnn-folio { margin-top: auto; padding-top: 2mm; text-align: right; font-size: 9px; color: #66563b; }
+}

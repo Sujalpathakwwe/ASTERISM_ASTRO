@@ -2444,18 +2444,7 @@ function BnnInsights({ chart }) {
             : "Events often arrive through other people or external circumstances until both sides are integrated.";
     return `${planet.name} signifies ${first}, while ${other.name} governs ${second}. In this ${label.toLowerCase()}, they ${link}. ${planet.name} acts through the ${SIGN_TONES[planet.sidereal.sign]} nature of ${planet.sidereal.sign}, while ${other.name} responds through the ${SIGN_TONES[other.sidereal.sign]} nature of ${other.sidereal.sign}. ${outcome}`;
   };
-  return (
-    <div>
-      <div className="section-heading">
-        <span className="studio-kicker">BHRIGU NANDI NADI</span>
-        <h3>Planetary connection matrix</h3>
-        <p>
-          Sign-based conjunction, trinal, fifth-sign and opposition links with a
-          precise interpretation of how each planetary pair operates.
-        </p>
-      </div>
-      <div className="bnn-cards">
-        {connections.slice(0, 18).map(({ planet, other, label }) => (
+  const cards = connections.slice(0, 18).map(({ planet, other, label }) => (
           <article key={`${planet.name}${other.name}`}>
             <span>
               {planet.glyph} {planet.name}
@@ -2469,8 +2458,8 @@ function BnnInsights({ chart }) {
             </small>
             <p>{explain(planet, other, label)}</p>
           </article>
-        ))}
-      </div>
+        ));
+  const note = (
       <div className="studio-disclaimer">
         <b>Interpretation note</b>
         <p>
@@ -2479,6 +2468,38 @@ function BnnInsights({ chart }) {
           and final outcomes still depend on the full chart and active dasha.
         </p>
       </div>
+  );
+  const pageCount = cards.length > 9 ? 2 : 1;
+  const split = Math.ceil(cards.length / 6) * 3;
+  const sheets = pageCount === 1 ? [cards] : [cards.slice(0, split), cards.slice(split)];
+  return (
+    <div className="bnn-report">
+      <div className="bnn-screen">
+      <div className="section-heading">
+        <span className="studio-kicker">BHRIGU NANDI NADI</span>
+        <h3>Planetary connection matrix</h3>
+        <p>
+          Sign-based conjunction, trinal, fifth-sign and opposition links with a
+          precise interpretation of how each planetary pair operates.
+        </p>
+      </div>
+      <div className="bnn-cards">
+        {cards}
+      </div>
+      {note}
+      </div>
+      {sheets.map((items, index) => (
+        <section className="bnn-sheet" data-columns={items.length <= 6 ? 2 : 3} key={index}>
+          <header>
+            <strong>BHRIGU NANDI NADI</strong>
+            <h3>Planetary connection matrix</h3>
+            <p>Sign-based conjunction, trinal, fifth-sign and opposition links</p>
+          </header>
+          <div className="bnn-cards">{items}</div>
+          {index === sheets.length - 1 && note}
+          <div className="bnn-folio">Planetary connections · {index + 1} / {sheets.length}</div>
+        </section>
+      ))}
     </div>
   );
 }
