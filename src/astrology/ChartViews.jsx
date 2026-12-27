@@ -464,7 +464,13 @@ export function AstroMap({
   const [visibleAngles, setVisibleAngles] = useState(
     () => new Set(["ASC", "DSC", "MC", "IC"]),
   );
-  const [selected, setSelected] = useState(null);
+  const [destination, setSelected] = useState(null);
+  const birthplace = useMemo(() => {
+    const input = chart?.input;
+    if (!input || !Number.isFinite(input.latitude) || !Number.isFinite(input.longitude)) return null;
+    return { name: input.place || input.cityName || "Birthplace", lat: input.latitude, lon: input.longitude };
+  }, [chart]);
+  const selected = destination ?? birthplace;
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [comparisons, setComparisons] = useState([]);
@@ -540,7 +546,10 @@ export function AstroMap({
   };
   const search = (event) => {
     event.preventDefault();
-    if (suggestions[0]) selectCity(suggestions[0]);
+    if (!query.trim()) {
+      setSelected(null);
+      setSearchOpen(false);
+    } else if (suggestions[0]) selectCity(suggestions[0]);
   };
   const mapClick = (event) => {
     const rect = event.currentTarget.getBoundingClientRect(),
@@ -549,12 +558,15 @@ export function AstroMap({
         ((event.clientY - rect.top) / rect.height) * 500,
       ],
       geo = projection.invert(point);
-    if (geo)
+    if (geo) {
+      setQuery("");
+      setSearchOpen(false);
       selectPoint(
         `${Math.abs(geo[1]).toFixed(2)}°${geo[1] >= 0 ? "N" : "S"}, ${Math.abs(geo[0]).toFixed(2)}°${geo[0] >= 0 ? "E" : "W"}`,
         geo[1],
         geo[0],
       );
+    }
   };
   const toggle = (setter, current, value) =>
     setter((previous) => {
@@ -584,6 +596,7 @@ export function AstroMap({
   }, [lines]);
   const relocated = useMemo(() => {
     if (!selected || !chart) return null;
+    if (selected === birthplace) return chart;
     const utc = new Date(chart.utcDate);
     try {
       return calculateChart({
@@ -598,7 +611,7 @@ export function AstroMap({
     } catch {
       return null;
     }
-  }, [selected, chart]);
+  }, [selected, chart, birthplace]);
   const comparisonResults = comparisons.map((place) => {
     const scored = Object.fromEntries(
       Object.entries(GOAL_PLANETS).map(([category, names]) => {
@@ -660,6 +673,7 @@ export function AstroMap({
                 onFocus={() => setSearchOpen(true)}
                 onChange={(event) => {
                   setQuery(event.target.value);
+                  if (!event.target.value.trim()) setSelected(null);
                   setSearchOpen(true);
                 }}
                 placeholder="Search city or country"
@@ -813,7 +827,12 @@ export function AstroMap({
         <>
           <div className="map-inspection">
             <div className="inspection-location">
-              <span>SELECTED LOCATION</span>
+              <span>{destination ? "SELECTED LOCATION" : "BIRTHPLACE"}</span>
+              {destination && birthplace && (
+                <button type="button" onClick={() => { setSelected(null); setQuery(""); setSearchOpen(false); }}>
+                  Back to birthplace
+                </button>
+              )}
               <h4>{selected.name}</h4>
               <p>
                 {selected.lat.toFixed(4)}°, {selected.lon.toFixed(4)}°
@@ -868,17 +887,18 @@ export function AstroMap({
           {relocated && (
             <section className="relocated-chart-panel">
               <div className="section-heading">
-                <span className="studio-kicker">RELOCATED CHART</span>
+                <span className="studio-kicker">{destination ? "RELOCATED CHART" : "BIRTHPLACE CHART"}</span>
                 <h3>{selected.name}</h3>
                 <p>
-                  The birth moment is preserved while the angles and houses are
-                  relocated to the selected coordinates.
+                  {destination
+                    ? "The birth moment is preserved while the angles and houses are relocated to the selected coordinates."
+                    : "Showing your birth chart and the planetary lines nearest your birthplace."}
                 </p>
               </div>
               <WesternWheel chart={relocated} positionKey="tropical" />
               <div className="relocated-facts">
                 <div>
-                  <small>Relocated Ascendant</small>
+                  <small>{destination ? "Relocated Ascendant" : "Birth Ascendant"}</small>
                   <b>
                     {relocated.ascendant.tropical.sign}{" "}
                     {relocated.ascendant.tropical.degree}°
