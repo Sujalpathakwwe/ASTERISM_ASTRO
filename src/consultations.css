@@ -21,7 +21,7 @@ body.light-mode .aa-hero .aa-day{display:block}
 .aa-catalog h2{font-size:clamp(32px,3vw,42px)}
 .aa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .aa-grid article{display:flex;flex-direction:column;min-width:0;min-height:100%;padding:26px;background:var(--paper);border:1px solid var(--rule);border-radius:14px}
-.aa-grid article:last-child:nth-child(odd){grid-column:1/-1}
+.aa-grid #life-path,.aa-grid #career-finance{grid-column:1/-1}
 .aa-grid h3{font-size:28px;margin-bottom:4px}
 .aa-grid :is(p,li,details){font-size:14px}
 .aa-grid ul{padding-left:18px}
@@ -40,3 +40,69 @@ body.light-mode .aa-hero .aa-day{display:block}
 .aa-action a:hover{background:#efcf76}
 @media(max-width:980px){.aa-section{display:block;padding:32px 0}.aa-side{position:static;margin-bottom:22px}}
 @media(max-width:680px){.aa-grid{grid-template-columns:1fr}.aa-grid article{padding:21px}.aa-hero{padding:38px 0}.aa-hero>div{width:100%}.aa-hero img{width:70%;right:-30%;top:33%;opacity:.45}.aa-hero p{max-width:85%;font-size:14px}.aa-links{gap:12px}.aa-links .btn{padding:12px}.aa-hero h1{font-size:clamp(44px,11vw,58px)}}
+
+/* Reading families share the original pricing palette. */
+.aa-catalog {--signature:#ecc675}
+.aa-catalog #deep-readings {--accent:#caa0ef}
+.aa-catalog #partnership-readings {--accent:#a0cfac}
+:is(html[data-theme=light],body.light-mode) .aa-catalog {--signature:#815410}
+:is(html[data-theme=light],body.light-mode) .aa-catalog #deep-readings {--accent:#754391}
+:is(html[data-theme=light],body.light-mode) .aa-catalog #partnership-readings {--accent:#32674a}
+.aa-side small,.aa-grid article>small {display:flex;align-items:center;gap:12px}
+.aa-side small:before {content:"";width:28px;height:1px;background:currentColor;flex:none}
+.aa-side h2 {text-wrap:balance;overflow-wrap:anywhere}
+.aa-grid article {
+  position:relative;isolation:isolate;border-radius:19px;
+  background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--accent) 10%,transparent),transparent 62%),var(--paper);
+  box-shadow:0 12px 28px #0209150a;
+  transition:border-color .2s,box-shadow .2s;
+}
+.aa-grid article:before {
+  content:"";position:absolute;inset:-1px 8% auto;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+.aa-grid article:is(:hover,:focus-within) {
+  border-color:var(--accent);box-shadow:0 12px 32px color-mix(in srgb,var(--accent) 10%,transparent);
+}
+.aa-sigil {
+  display:grid;place-items:center;flex:none;width:44px;height:44px;
+  border-radius:50%;font:26px/1 Georgia,serif;letter-spacing:0;
+  background:color-mix(in srgb,var(--accent) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 44%,transparent);
+}
+.aa-grid h3 {margin-top:20px;font-size:clamp(27px,2.4vw,33px)}
+.aa-grid summary:after {
+  display:grid;place-items:center;width:28px;height:28px;border-radius:50%;
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
+}
+.aa-grid details[open]>summary {margin-bottom:14px}
+.aa-grid .aa-action>div {min-width:0}
+.aa-grid .aa-action a {border-radius:999px;padding:12px 20px}
+.aa-grid .aa-action a span {display:inline-block;margin-left:5px}
+.aa-grid #life-path {
+  --accent:var(--signature);
+  border-color:var(--accent);
+  background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--accent) 23%,transparent),transparent 70%),var(--paper);
+}
+.aa-ribbon {
+  align-self:flex-end;position:absolute;top:0;right:24px;padding:8px 14px;
+  background:linear-gradient(115deg,#d6a844,#fbe6aa,#deb65d);color:#312009;
+  font:750 10px/1.5 system-ui;text-transform:uppercase;letter-spacing:.11em;border-radius:0 0 9px 9px;
+}
+.aa-grid #life-path h3 {font-size:clamp(33px,3.6vw,46px)}
+.aa-grid #life-path .dynamic-price {color:var(--accent);font-size:30px}
+.aa-grid #life-path .aa-action a {background:linear-gradient(110deg,#e0b94f,#ffe29e)}
+.aa-grid #life-path .aa-action a:hover {filter:brightness(1.07)}
+@media(min-width:681px){
+  .aa-grid #life-path {padding:34px}
+  .aa-grid #life-path:after {
+    content:"";position:absolute;z-index:-1;pointer-events:none;
+    right:3%;top:36px;width:28%;aspect-ratio:1;
+    background:url('/images/planets/sun.png') center/contain no-repeat;opacity:.24;
+  }
+  .aa-grid #life-path>p {max-width:72%;font-size:16px}
+}
+@media(max-width:490px){
+  .aa-grid #life-path {padding-top:46px}
+  .aa-ribbon {right:18px}
+}
