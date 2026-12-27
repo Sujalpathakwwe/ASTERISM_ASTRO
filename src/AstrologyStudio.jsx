@@ -18,6 +18,7 @@ import {
 } from "./astrology/ChartViews";
 import CompatibilityWorkspace from "./astrology/CompatibilityWorkspace";
 import StudioAdvancedPanel from "./astrology/StudioAdvancedPanel";
+import "./astrology/ChartPrintLayouts.css";
 import { supabase } from "./lib/supabase";
 
 const INITIAL = {
@@ -59,6 +60,11 @@ const VARGA_MEANINGS = {
   40: "Maternal lineage, auspiciousness and inherited blessings.",
   45: "Paternal lineage, character and accumulated dharma.",
   60: "Fine karmic background and the most subtle layer of planetary results.",
+};
+const VEDIC_LAYOUT_LABELS = {
+  north: "North Indian",
+  south: "South Indian",
+  east: "East Indian",
 };
 const LAYOUT_MEANINGS = {
   north:
@@ -928,7 +934,7 @@ export default function AstrologyStudio({ session, detectedCountry }) {
                       ? "Western Natal Chart"
                       : isCompatibilityView
                         ? "Western Synastry · Vedic Matching"
-                        : "Vedic Natal Chart · Begins with D1 Rashi"}
+                        : `Vedic Natal Chart · ${VEDIC_LAYOUT_LABELS[layout]} · Begins with D1 Rashi`}
                 </div>
               </section>
               <section className="chart-summary">
@@ -1136,24 +1142,7 @@ export default function AstrologyStudio({ session, detectedCountry }) {
                         division={division}
                       />
                       <div className="chart-stage">
-                        {layout === "north" && (
-                          <NorthIndianChart
-                            chart={displayChart}
-                            positionKey="sidereal"
-                          />
-                        )}{" "}
-                        {layout === "south" && (
-                          <SouthIndianChart
-                            chart={displayChart}
-                            positionKey="sidereal"
-                          />
-                        )}{" "}
-                        {layout === "east" && (
-                          <EastIndianChart
-                            chart={displayChart}
-                            positionKey="sidereal"
-                          />
-                        )}
+                        <VedicChart chart={displayChart} layout={layout} />
                       </div>
                       <ChartInterpretation
                         chart={displayChart}
@@ -1163,15 +1152,12 @@ export default function AstrologyStudio({ session, detectedCountry }) {
                     </div>
                     <div className="print-d1-chart">
                       <ChartExplanation
-                        layout="north"
+                        layout={layout}
                         zodiac="sidereal"
                         division={1}
                       />
                       <div className="chart-stage">
-                        <NorthIndianChart
-                          chart={chart}
-                          positionKey="sidereal"
-                        />
+                        <VedicChart chart={chart} layout={layout} />
                       </div>
                       <ChartInterpretation
                         chart={chart}
@@ -1212,7 +1198,7 @@ export default function AstrologyStudio({ session, detectedCountry }) {
                         </button>
                       ))}
                     </div>
-                    <VedicDivisionalAtlas chart={chart} />
+                    <VedicDivisionalAtlas chart={chart} layout={layout} />
                   </section>
                   <section className="vedic-report-section vedic-dasha-section">
                     <div className="section-heading">
@@ -1452,7 +1438,17 @@ function ChartExplanation({ layout, zodiac, division }) {
   );
 }
 
-function VedicDivisionalAtlas({ chart }) {
+function VedicChart({ chart, layout }) {
+  const ChartView =
+    layout === "south"
+      ? SouthIndianChart
+      : layout === "east"
+        ? EastIndianChart
+        : NorthIndianChart;
+  return <ChartView chart={chart} positionKey="sidereal" />;
+}
+
+function VedicDivisionalAtlas({ chart, layout }) {
   const charts = DIVISIONAL_CHARTS.filter(([number]) => number !== 1).map(
     ([number, name]) => {
       const divisional = getDivisionalChart(chart, number);
@@ -1470,18 +1466,25 @@ function VedicDivisionalAtlas({ chart }) {
       };
     },
   );
+  // Grid layouts contain full planet names and degrees. Give them a full
+  // page rather than clipping placements in the compact 2×2 diamond atlas.
+  const detailedLayout = layout === "south" || layout === "east";
+  const chartsPerPage = detailedLayout ? 1 : 4;
   const pages = [];
-  for (let index = 0; index < charts.length; index += 4)
-    pages.push(charts.slice(index, index + 4));
+  for (let index = 0; index < charts.length; index += chartsPerPage)
+    pages.push(charts.slice(index, index + chartsPerPage));
   return (
     <div className="print-divisional-atlas">
       {pages.map((page, pageIndex) => (
-        <section className="print-varga-page" key={pageIndex}>
+        <section
+          className={`print-varga-page${detailedLayout ? " print-varga-page--detailed" : ""}`}
+          key={pageIndex}
+        >
           <header className="print-varga-page-heading">
             <span>VARGA ATLAS</span>
             <h3>Divisional Charts</h3>
             <p>
-              Four focused Vedic charts · Page {pageIndex + 1} of {pages.length}
+              {VEDIC_LAYOUT_LABELS[layout]} · Page {pageIndex + 1} of {pages.length}
             </p>
           </header>
           {page.map((item) => (
@@ -1496,7 +1499,7 @@ function VedicDivisionalAtlas({ chart }) {
                   </p>
                 </div>
               </div>
-              <NorthIndianChart chart={item.chart} positionKey="sidereal" />
+              <VedicChart chart={item.chart} layout={layout} />
             </article>
           ))}
         </section>

@@ -1,0 +1,87 @@
+/* Preserve the selected South/East Indian layout in the A4 PDF. */
+@media print {
+  .chart-studio-page .print-d1-chart .detailed-chart,
+  .chart-studio-page .print-varga-page--detailed .detailed-chart {
+    width: 100% !important;
+    max-width: 142mm !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 142mm !important;
+    aspect-ratio: auto !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, minmax(24mm, auto)) !important;
+    grid-auto-rows: minmax(24mm, auto) !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .chart-studio-page .print-d1-chart .detailed-chart .detailed-sign-cell,
+  .chart-studio-page .print-varga-page--detailed .detailed-chart .detailed-sign-cell {
+    min-height: 0 !important;
+    min-width: 0 !important;
+    padding: 1.25mm !important;
+    overflow: visible !important;
+  }
+  .chart-studio-page .print-d1-chart .detailed-chart .south-empty,
+  .chart-studio-page .print-d1-chart .detailed-chart .east-house,
+  .chart-studio-page .print-varga-page--detailed .detailed-chart .south-empty,
+  .chart-studio-page .print-varga-page--detailed .detailed-chart .east-house {
+    min-height: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+  }
+  .chart-studio-page .print-d1-chart .detailed-sign-cell > header,
+  .chart-studio-page .print-varga-page--detailed .detailed-sign-cell > header {
+    font-size: 8px !important;
+    color: #625b50 !important;
+    padding-bottom: 1mm !important;
+    margin-bottom: 1mm !important;
+    border-bottom: 1px solid #d8c8aa !important;
+  }
+  .chart-studio-page .print-d1-chart .cell-sign b,
+  .chart-studio-page .print-varga-page--detailed .cell-sign b {
+    font-size: 9px !important;
+    margin-left: 0 !important;
+  }
+  .chart-studio-page .print-d1-chart .cell-placements,
+  .chart-studio-page .print-varga-page--detailed .cell-placements {
+    gap: .5mm !important;
+  }
+  .chart-studio-page .print-d1-chart .chart-placement,
+  .chart-studio-page .print-varga-page--detailed .chart-placement {
+    grid-template-columns: 12px minmax(0, 1fr) !important;
+    gap: 1mm !important;
+    padding: .4mm !important;
+    border-radius: 1mm !important;
+  }
+  .chart-studio-page .print-d1-chart .placement-glyph,
+  .chart-studio-page .print-varga-page--detailed .placement-glyph {
+    font-size: 10px !important;
+  }
+  .chart-studio-page .print-d1-chart .placement-detail,
+  .chart-studio-page .print-varga-page--detailed .placement-detail {
+    display: flex !important;
+    align-items: baseline !important;
+    flex-wrap: wrap !important;
+    column-gap: .8mm !important;
+  }
+  .chart-studio-page .print-d1-chart .placement-detail b,
+  .chart-studio-page .print-varga-page--detailed .placement-detail b,
+  .chart-studio-page .print-d1-chart .placement-detail small,
+  .chart-studio-page .print-varga-page--detailed .placement-detail small {
+    width: auto !important;
+    font-size: 8px !important;
+    line-height: 1.15 !important;
+  }
+  .chart-studio-page .print-varga-page--detailed {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+  }
+  .chart-studio-page .print-varga-page--detailed .print-varga-chart {
+    width: 100% !important;
+    max-width: 142mm !important;
+    margin: 0 auto !important;
+    overflow: visible !important;
+  }
+}
