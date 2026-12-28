@@ -39,6 +39,8 @@ import "./about.css";
 import aboutHtml from "../about.html?raw";
 import "./contact.css";
 import "./consultations.css";
+import "./testimonials.css";
+import testimonialsHtml from "./testimonials.html?raw";
 import consultationHtml from "./consultations.html?raw";
 import { consultationLinks } from "./consultationLinks.js";
 
@@ -2072,6 +2074,7 @@ useEffect(() => {
     const source =
       file === "contact.html"
         ? contactPageHtml
+        : file === "testimonials.html" ? testimonialsHtml
         : file === "about.html" ? aboutHtml
         : file === "consultations.html" ? consultationHtml : pages[file];
 
