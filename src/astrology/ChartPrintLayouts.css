@@ -204,3 +204,74 @@
   .astro-complete-report .astro-insights-page .planet-reading-title>span {width:6mm!important;height:6mm!important;font-size:12px!important}
   .astro-complete-report .astro-insights-page .studio-disclaimer {margin-top:2mm!important}
 }
+
+.match-print { display:none }
+@media screen {
+  .compatibility-report > .compat-vedic { order:4 }
+}
+@media print {
+  .chart-studio-page .match-print { display:block !important }
+  .chart-studio-page h2 .match-print { display:inline !important }
+  .chart-studio-page .print-cover .chart-summary:has(.match-profile) > .summary-facts,
+  .chart-studio-page .print-cover .chart-summary:has(.match-profile) > div:first-child > p { display:none !important }
+  .chart-studio-page .print-cover .chart-summary:has(.match-profile) h2 {
+    font-size:25px !important; overflow-wrap:anywhere;
+  }
+  .match-profile > div { padding:4mm; border-top:1px solid #d8c8aa; overflow-wrap:anywhere; color:#332918 }
+  .chart-studio-page .compatibility-workspace,
+  .chart-studio-page .compatibility-report {
+    display:block !important; overflow:visible !important;
+    break-inside:auto !important; margin:0 !important; padding:0 !important;
+  }
+  .chart-studio-page .compatibility-report > section {
+    display:block !important; padding:10mm 0 0 !important;
+    break-inside:auto !important; overflow-wrap:anywhere;
+    page-break-before:auto !important; break-before:auto !important;
+  }
+  .chart-studio-page .compatibility-report > .compat-charts,
+  .chart-studio-page .compatibility-report > .compat-western,
+  .chart-studio-page .compatibility-report .match-aspects {
+    page-break-before:always !important; break-before:page !important;
+  }
+  .chart-studio-page .compatibility-report :is(.section-heading,.compat-score-hero,.koota-summary,.koota-grid,.vedic-marriage-grid,.compat-category-grid,.overlay-grid,.composite-panel,article,tr) {
+    page-break-inside:avoid !important; break-inside:avoid !important;
+  }
+  .chart-studio-page .compatibility-report :is(b,strong,small) { color:#654613 !important }
+  .chart-studio-page .compatibility-report .section-heading { break-after:avoid !important }
+  .chart-studio-page .compatibility-report .compat-score-hero { grid-template-columns:36mm 36mm 1fr !important }
+  .chart-studio-page .compatibility-report .koota-summary { grid-template-columns:1fr 1fr !important }
+  .chart-studio-page .compatibility-report .compat-category-grid { grid-template-columns:repeat(5,minmax(0,1fr)) !important }
+  .chart-studio-page .compatibility-report :is(.overlay-grid,.vedic-marriage-grid,.koota-grid,.compat-category-grid,.koota-summary) {
+    display:grid !important; gap:2mm !important; margin:3mm 0 !important;
+  }
+  .chart-studio-page .compatibility-report article { padding:3mm !important; gap:1mm !important }
+  .chart-studio-page .compatibility-report .compat-charts > article {
+    box-sizing:border-box; width:49% !important; padding:2mm !important;
+    margin-bottom:3mm !important;
+  }
+  .chart-studio-page .compat-charts h4 { margin:0 0 1mm !important; font:600 12px/1.2 Georgia,serif !important }
+  .chart-studio-page .compatibility-report :is(.western-chart-wrap,.western-wheel-card) {
+    display:block !important; min-width:0 !important; width:100% !important;
+    margin:0 !important; padding:0 !important; border:0 !important; overflow:visible !important;
+  }
+  .chart-studio-page .compatibility-report .compat-charts :is(.astro-wheel-svg,.north-detailed) {
+    display:block !important; width:73mm !important; height:73mm !important;
+    min-width:0 !important; margin:auto !important;
+  }
+  .chart-studio-page .compatibility-report .composite-panel {
+    page-break-before:auto !important; break-before:auto !important;
+    margin:3mm 0 !important; padding:2mm !important;
+  }
+  .chart-studio-page .composite-panel :is(h4,p) { margin:1mm 0 !important }
+  .chart-studio-page .compatibility-report .composite-panel .astro-wheel-svg {
+    width:112mm !important; height:112mm !important; min-width:0 !important; margin:0 auto !important;
+  }
+  .match-aspects { padding-top:12mm }
+  .match-aspects h3 { color:#332918; margin:0; font:22px Georgia,serif; break-after:avoid }
+  .chart-studio-page .match-aspects .planet-table {
+    display:table !important; width:100% !important; min-width:0 !important;
+    border-collapse:collapse; table-layout:fixed; overflow:visible !important;
+  }
+  .chart-studio-page .match-aspects thead { display:table-header-group !important }
+  .chart-studio-page .match-aspects :is(td,th) { padding:2mm !important; font:11px/1.35 Georgia,serif !important; white-space:normal !important }
+}

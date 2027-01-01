@@ -384,6 +384,8 @@ export default function AstrologyStudio({ session, detectedCountry }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(INITIAL);
   const [chart, setChart] = useState(null);
+  const [matchPartner, setMatchPartner] = useState(null);
+
   const [error, setError] = useState("");
   const [system, setSystem] = useState("vedic");
   const [tab, setTab] = useState("Birth chart");
@@ -674,7 +676,10 @@ export default function AstrologyStudio({ session, detectedCountry }) {
           : system === "compatibility"
             ? "Compatibility Report"
             : "Vedic Natal Chart";
-    document.title = `${chart.input.name} - ${reportName} - Asterism Astro`;
+    const subjects = system === "compatibility" && matchPartner
+      ? [chart.input.name, matchPartner.input.name].join(" and ")
+      : chart.input.name;
+    document.title = `${subjects} - ${reportName} - Asterism Astro`;
     const restoreTitle = () => {
       document.title = previousTitle;
     };
@@ -713,6 +718,7 @@ export default function AstrologyStudio({ session, detectedCountry }) {
     }) ?? -1;
   const isWesternView = system === "western";
   const isMapView = system === "astrocartography";
+  useEffect(() => { setMatchPartner(null); }, [chart, system]);
   const isCompatibilityView = system === "compatibility";
   function changeSystem(next) {
     setSystem(next);
@@ -955,15 +961,26 @@ export default function AstrologyStudio({ session, detectedCountry }) {
                           ? "COMPATIBILITY REPORT"
                           : "VEDIC NATAL CHART"}
                   </span>
-                  <h2>{chart.input.name}</h2>
+                  <h2>{chart.input.name}{isCompatibilityView && matchPartner &&
+                    <span className="match-print"> and {matchPartner.input.name}</span>}</h2>
                   <p>
                     {chart.input.place} · {chart.input.date} ·{" "}
                     {chart.input.time}
                   </p>
                   <div className="chart-actions">
-                    <button onClick={printChartReport}>Print / Save PDF</button>
+                    <button disabled={isCompatibilityView && !matchPartner} onClick={printChartReport}>Print / Save PDF</button>
                   </div>
                 </div>
+                {isCompatibilityView && matchPartner && (
+                  <div className="match-print match-profile">
+                    {[chart.input, matchPartner.input].map((input, i) => (
+                      <div key={i}>
+                        <b>{input.name}</b>
+                        <p>{input.place} · {input.date} · {input.unknownTime ? "Time unknown" : input.time}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {isMapView ? (
                   <div className="summary-facts">
                     <div>
@@ -1404,7 +1421,7 @@ export default function AstrologyStudio({ session, detectedCountry }) {
                 </div>
               )}
               {system === "compatibility" && (
-                <CompatibilityWorkspace primaryChart={chart} />
+                <CompatibilityWorkspace primaryChart={chart} partner={matchPartner} setPartner={setMatchPartner} />
               )}
             </section>
           </>
