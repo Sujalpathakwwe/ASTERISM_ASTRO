@@ -19,7 +19,15 @@ import {
 import CompatibilityWorkspace from "./astrology/CompatibilityWorkspace";
 import StudioAdvancedPanel from "./astrology/StudioAdvancedPanel";
 import "./astrology/ChartPrintLayouts.css";
+import "./astrology/CompatibilityControls.css";
 import { supabase } from "./lib/supabase";
+
+function Integrated({chart,partner,theme,reset,refObj:setRef,loaded}){
+const ref=setRef
+const sync=()=>{const f=ref.current,w=f?.contentWindow;if(!w?.embedReport)return;w.embedReport(chart.input,partner.input,theme,()=>reset(null));}
+useEffect(()=>{sync()},[theme])
+return <iframe title="Compatibility report" ref={ref} onLoad={()=>{sync();loaded(Boolean(setRef.current.contentWindow.embedReport))}} src="/assets/compatibility/report.html" style={{display:"block",width:"100%",height:"85vh",border:0}}/>
+}
 
 const INITIAL = {
   name: "",
@@ -384,6 +392,7 @@ export default function AstrologyStudio({ session, detectedCountry }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(INITIAL);
   const [chart, setChart] = useState(null);
+  const [editing,setEditing]=useState(false);const [ready,setReady]=useState(false);const reportRef=React.useRef(null);
   const [matchPartner, setMatchPartner] = useState(null);
 
   const [error, setError] = useState("");
@@ -718,10 +727,10 @@ export default function AstrologyStudio({ session, detectedCountry }) {
     }) ?? -1;
   const isWesternView = system === "western";
   const isMapView = system === "astrocartography";
-  useEffect(() => { setMatchPartner(null); }, [chart, system]);
+  useEffect(() => { setEditing(false); setReady(false); setMatchPartner(null); }, [chart]);
   const isCompatibilityView = system === "compatibility";
   function changeSystem(next) {
-    setSystem(next);
+    if(next!=="compatibility")setReady(false);setSystem(next);
     setTab(
       next === "vedic"
         ? "Birth chart"
@@ -943,11 +952,11 @@ export default function AstrologyStudio({ session, detectedCountry }) {
                         : `Vedic Natal Chart · ${VEDIC_LAYOUT_LABELS[layout]} · Begins with D1 Rashi`}
                 </div>
               </section>
-              <section className="chart-summary">
+              <section className={isCompatibilityView ? "chart-summary comparing" : "chart-summary"}>
                 <div>
                   <button
                     type="button"
-                    onClick={() => setChart(null)}
+                    onClick={() => {setEditing(false);setReady(false);setChart(null);setMatchPartner(null)}}
                     className="new-chart"
                   >
                     ← New chart
@@ -962,13 +971,13 @@ export default function AstrologyStudio({ session, detectedCountry }) {
                           : "VEDIC NATAL CHART"}
                   </span>
                   <h2>{chart.input.name}{isCompatibilityView && matchPartner &&
-                    <span className="match-print"> and {matchPartner.input.name}</span>}</h2>
+                    <span> &amp; {matchPartner.input.name}</span>}</h2>
                   <p>
                     {chart.input.place} · {chart.input.date} ·{" "}
-                    {chart.input.time}
+                    {chart.input.time}{isCompatibilityView && matchPartner && <><br/>{matchPartner.input.place} · {matchPartner.input.date} · {matchPartner.input.unknownTime?"Time unknown":matchPartner.input.time}</>}
                   </p>
                   <div className="chart-actions">
-                    <button disabled={isCompatibilityView && !matchPartner} onClick={printChartReport}>Print / Save PDF</button>
+                    {isCompatibilityView ? matchPartner && <div className="topreport">{!editing && <><button disabled={!ready} onClick={()=>reportRef.current.contentWindow.print()}>Print / Save PDF</button><button disabled={!ready} onClick={()=>reportRef.current.contentDocument.getElementById('savePDF').click()}>Download PDF</button></>}<button onClick={()=>setEditing(!editing)}>{editing?"Cancel":"Change partner"}</button></div> : <button onClick={printChartReport}>Print / Save PDF</button>}
                   </div>
                 </div>
                 {isCompatibilityView && matchPartner && (
@@ -1421,7 +1430,7 @@ export default function AstrologyStudio({ session, detectedCountry }) {
                 </div>
               )}
               {system === "compatibility" && (
-                <CompatibilityWorkspace primaryChart={chart} partner={matchPartner} setPartner={setMatchPartner} />
+                <>{matchPartner && <div hidden={editing}><Integrated key={JSON.stringify(matchPartner.input)} chart={chart} partner={matchPartner} theme={theme} reset={setMatchPartner} refObj={reportRef} loaded={setReady}/></div>}{(!matchPartner||editing)&&<CompatibilityWorkspace primaryChart={chart} partner={null} setPartner={p=>{setReady(false);setMatchPartner(p);setEditing(false)}}/>}</>
               )}
             </section>
           </>
