@@ -19,6 +19,55 @@ const midpoint=(a,b)=>{let delta=((b-a+540)%360)-180;return(a+delta/2+360)%360;}
 
 function offsetMinutes(timeZone,date,time){if(!timeZone||!date)return"0";const [y,m,d]=date.split("-").map(Number),[h,min]=(time||"12:00").split(":").map(Number),target=Date.UTC(y,m-1,d,h,min);let instant=new Date(target),offset=0;for(let i=0;i<2;i++){const parts=new Intl.DateTimeFormat("en-CA",{timeZone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(instant),v=Object.fromEntries(parts.map(p=>[p.type,p.value]));offset=Math.round((Date.UTC(+v.year,+v.month-1,+v.day,+v.hour,+v.minute)-instant.getTime())/60000);instant=new Date(target-offset*60000);}return String(offset);}
 
+const months = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+function PartnerBirthDate({ onChange }) {
+  const [parts, setParts] = useState({ day: "", month: "", year: "" });
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const lastMonth = Number(parts.year) === currentYear ? now.getMonth() + 1 : 12;
+  const pad = n => String(n).padStart(2, "0");
+  function lastDay({ year, month }) {
+    if (!month) return 31;
+    if (Number(year) === currentYear && Number(month) === now.getMonth() + 1)
+      return now.getDate();
+    // Allow February 29 until a specific year is selected.
+    return new Date(Number(year || 2000), Number(month), 0).getDate();
+  }
+  function update(key, value) {
+    const next = { ...parts, [key]: value };
+    if (Number(next.year) === currentYear && Number(next.month) > now.getMonth() + 1)
+      next.month = "";
+    if (Number(next.day) > lastDay(next)) next.day = "";
+    setParts(next);
+    const { day, month, year } = next;
+    onChange(day && month && year ? [year, month, day].join("-") : "");
+  }
+  const style = { width: "100%", minWidth: 0, paddingInline: 5, minHeight: 45 };
+  return (
+    <div role="group" aria-label="Person B birth date" style={{ minWidth: 0, display: "grid", gap: 7 }}>
+      <span style={{ fontSize: 11, fontWeight: 700 }}>Birth date</span>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1.65fr) minmax(0,1.2fr)", gap: 6 }}>
+        <select required aria-label="Birth day" style={style} value={parts.day} onChange={e => update("day", e.target.value)}>
+          <option value="">Day</option>
+          {Array.from({ length: lastDay(parts) }, (_, i) => <option key={i} value={pad(i+1)}>{i+1}</option>)}
+        </select>
+        <select required aria-label="Birth month" style={style} value={parts.month} onChange={e => update("month", e.target.value)}>
+          <option value="">Month</option>
+          {months.slice(0, lastMonth).map((month, i) => <option key={month} value={pad(i+1)}>{month}</option>)}
+        </select>
+        <select required aria-label="Birth year" style={style} value={parts.year} onChange={e => update("year", e.target.value)}>
+          <option value="">Year</option>
+          {Array.from({ length: currentYear - 1899 }, (_, i) => <option key={i} value={currentYear-i}>{currentYear-i}</option>)}
+        </select>
+      </div>
+    </div>
+  );
+}
+
 export default function CompatibilityWorkspace({primaryChart,partner,setPartner}){
   const countries=useMemo(()=>Country.getAllCountries(),[]);
   const [form,setForm]=useState({name:"",date:"",time:"12:00",unknownTime:false,countryCode:"IN",stateCode:"",cityName:"",place:"",timeZone:"Asia/Kolkata",latitude:"",longitude:"",utcOffset:"330"});
@@ -31,7 +80,7 @@ export default function CompatibilityWorkspace({primaryChart,partner,setPartner}
   const submit=e=>{e.preventDefault();setError("");if(!form.name||!form.date||!form.place){setError("Complete Person B's name, date and location.");return;}try{const time=form.unknownTime?"12:00":form.time,utcOffset=Number(offsetMinutes(form.timeZone,form.date,time));setPartner(calculateChart({...form,time,utcOffset,latitude:Number(form.latitude),longitude:Number(form.longitude)}));}catch{setError("Person B's chart could not be calculated.");}};
   const western=useMemo(()=>partner?westernComparison(primaryChart,partner):null,[primaryChart,partner]);
   const vedic=useMemo(()=>partner?vedicMatching(primaryChart,partner):null,[primaryChart,partner]);
-  return <div className="compatibility-workspace"><section className="compatibility-intro"><span className="studio-kicker">RELATIONSHIP ASTROLOGY</span><h3>Synastry and Vedic chart matching</h3><p>Person A is {primaryChart.input.name}. Add Person B once to generate Western synastry, composite positions and Vedic compatibility.</p></section><form className="partner-form" onSubmit={submit}><div className="partner-form-heading"><b>Person B birth details</b><label className="unknown-time"><input type="checkbox" checked={form.unknownTime} onChange={e=>setForm(v=>({...v,unknownTime:e.target.checked,time:e.target.checked?"12:00":v.time}))}/> Birth time unknown</label></div><div className="partner-fields"><label>Name<input name="name" value={form.name} onChange={update}/></label><label>Birth date<input type="date" name="date" value={form.date} onClick={e=>e.currentTarget.showPicker?.()} onChange={e=>{const date=e.target.value;setForm(v=>({...v,date,utcOffset:offsetMinutes(v.timeZone,date,v.unknownTime?"12:00":v.time)}));}}/></label><label>Birth time<input type="time" name="time" value={form.time} disabled={form.unknownTime} onClick={e=>e.currentTarget.showPicker?.()} onChange={e=>{const time=e.target.value;setForm(v=>({...v,time,utcOffset:offsetMinutes(v.timeZone,v.date,time)}));}}/></label><label>Country<select value={form.countryCode} onChange={country}>{countries.map(c=><option key={c.isoCode} value={c.isoCode}>{c.name}</option>)}</select></label><label>State / region<select value={form.stateCode} onChange={e=>setForm(v=>({...v,stateCode:e.target.value,cityName:"",place:""}))}><option value="">Select state</option>{states.map(s=><option key={s.isoCode} value={s.isoCode}>{s.name}</option>)}</select></label><label>City<select value={form.cityName} onChange={city}><option value="">Select city</option>{cities.map(c=><option key={`${c.name}-${c.latitude}`} value={c.name}>{c.name}</option>)}</select></label></div>{form.unknownTime&&<div className="unknown-time-note"><b>Noon reference chart</b><p>Planetary and Moon-based matching uses 12:00 local time. Ascendant, houses, angles, Navamsha, Manglik-from-Ascendant and timing-sensitive conclusions are excluded because they cannot be known reliably.</p></div>}{error&&<div className="studio-error">{error}</div>}<button className="compatibility-submit">Create compatibility report</button></form>{partner&&<CompatibilityReport a={primaryChart} b={partner} western={western} vedic={vedic} unknown={partner.input.unknownTime}/>}</div>;
+  return <div className="compatibility-workspace"><section className="compatibility-intro"><span className="studio-kicker">RELATIONSHIP ASTROLOGY</span><h3>Synastry and Vedic chart matching</h3><p>Person A is {primaryChart.input.name}. Add Person B once to generate Western synastry, composite positions and Vedic compatibility.</p></section><form className="partner-form" onSubmit={submit}><div className="partner-form-heading"><b>Person B birth details</b><label className="unknown-time"><input type="checkbox" checked={form.unknownTime} onChange={e=>setForm(v=>({...v,unknownTime:e.target.checked,time:e.target.checked?"12:00":v.time}))}/> Birth time unknown</label></div><div className="partner-fields"><label>Name<input name="name" value={form.name} onChange={update}/></label><PartnerBirthDate onChange={date=>setForm(v=>({...v,date,utcOffset:date?offsetMinutes(v.timeZone,date,v.unknownTime?"12:00":v.time):""}))}/><label>Birth time<input type="time" name="time" value={form.time} disabled={form.unknownTime} onClick={e=>e.currentTarget.showPicker?.()} onChange={e=>{const time=e.target.value;setForm(v=>({...v,time,utcOffset:offsetMinutes(v.timeZone,v.date,time)}));}}/></label><label>Country<select value={form.countryCode} onChange={country}>{countries.map(c=><option key={c.isoCode} value={c.isoCode}>{c.name}</option>)}</select></label><label>State / region<select value={form.stateCode} onChange={e=>setForm(v=>({...v,stateCode:e.target.value,cityName:"",place:""}))}><option value="">Select state</option>{states.map(s=><option key={s.isoCode} value={s.isoCode}>{s.name}</option>)}</select></label><label>City<select value={form.cityName} onChange={city}><option value="">Select city</option>{cities.map(c=><option key={`${c.name}-${c.latitude}`} value={c.name}>{c.name}</option>)}</select></label></div>{form.unknownTime&&<div className="unknown-time-note"><b>Noon reference chart</b><p>Planetary and Moon-based matching uses 12:00 local time. Ascendant, houses, angles, Navamsha, Manglik-from-Ascendant and timing-sensitive conclusions are excluded because they cannot be known reliably.</p></div>}{error&&<div className="studio-error">{error}</div>}<button className="compatibility-submit">Create compatibility report</button></form>{partner&&<CompatibilityReport a={primaryChart} b={partner} western={western} vedic={vedic} unknown={partner.input.unknownTime}/>}</div>;
 }
 
 function westernComparison(a,b){const aspects=[];a.planets.filter(p=>!["Rahu","Ketu"].includes(p.name)).forEach(first=>b.planets.filter(p=>!["Rahu","Ketu"].includes(p.name)).forEach(second=>{const aspect=nearestAspect(first.tropical.longitude,second.tropical.longitude);if(aspect)aspects.push({first,second,...aspect,value:aspectValue(aspect)});}));const scores=Object.fromEntries(Object.entries(CATEGORIES).map(([category,pairs])=>{const values=pairs.map(([x,y])=>{const p=a.planets.find(i=>i.name===x),q=b.planets.find(i=>i.name===y);return aspectValue(nearestAspect(p.tropical.longitude,q.tropical.longitude));});return[category,Math.round(values.reduce((s,v)=>s+v,0)/values.length)];}));const planets=a.planets.map(first=>{const second=b.planets.find(p=>p.name===first.name),tropical=pos(midpoint(first.tropical.longitude,second.tropical.longitude)),sidereal=pos(midpoint(first.sidereal.longitude,second.sidereal.longitude));return{...first,tropical,sidereal};});const composite={...a,planets,ascendant:{tropical:pos(midpoint(a.ascendant.tropical.longitude,b.ascendant.tropical.longitude)),sidereal:pos(midpoint(a.ascendant.sidereal.longitude,b.ascendant.sidereal.longitude))}};const overlays=a.planets.filter(p=>!["Rahu","Ketu"].includes(p.name)).map(p=>({name:p.name,aInB:Math.floor((((p.tropical.longitude-b.ascendant.tropical.longitude)%360+360)%360)/30)+1,bInA:Math.floor((((b.planets.find(q=>q.name===p.name).tropical.longitude-a.ascendant.tropical.longitude)%360+360)%360)/30)+1}));return{aspects:aspects.sort((x,y)=>x.exactOrb-y.exactOrb),scores,overall:Math.round(Object.values(scores).reduce((s,v)=>s+v,0)/Object.keys(scores).length),composite,overlays};}
