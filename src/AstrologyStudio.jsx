@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Country, State, City } from "country-state-city";
 import {
   calculateChart,
@@ -16,6 +16,8 @@ import {
   WesternWheel,
   AstroMap,
 } from "./astrology/ChartViews";
+import Horary from "./astrology/Horary";
+import "./astrology/Horary.css";
 import CompatibilityWorkspace from "./astrology/CompatibilityWorkspace";
 import StudioAdvancedPanel from "./astrology/StudioAdvancedPanel";
 import "./astrology/ChartPrintLayouts.css";
@@ -396,7 +398,10 @@ export default function AstrologyStudio({ session, detectedCountry }) {
   const [matchPartner, setMatchPartner] = useState(null);
 
   const [error, setError] = useState("");
-  const [system, setSystem] = useState("vedic");
+  const location = useLocation();
+  const [birthSystem, setSystem] = useState("vedic");
+  const isHorary = ["#horary", "#prashna"].includes(location.hash);
+  const system = isHorary ? "horary" : birthSystem;
   const [tab, setTab] = useState("Birth chart");
   const [layout, setLayout] = useState("north");
   const [division, setDivision] = useState(1);
@@ -665,8 +670,7 @@ export default function AstrologyStudio({ session, detectedCountry }) {
           utcOffset: Number(form.utcOffset),
         }),
       );
-      setSystem("vedic");
-      setTab("Birth chart");
+
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (caught) {
       console.error(caught);
@@ -730,7 +734,15 @@ export default function AstrologyStudio({ session, detectedCountry }) {
   useEffect(() => { setEditing(false); setReady(false); setMatchPartner(null); }, [chart]);
   const isCompatibilityView = system === "compatibility";
   function changeSystem(next) {
-    if(next!=="compatibility")setReady(false);setSystem(next);
+    if (next === "horary" || isHorary) {
+      navigate({ pathname: location.pathname, search: location.search, hash: next === "horary" ? "#horary" : "" }, { replace: true });
+    }
+    if (next !== "compatibility") setReady(false);
+    if (next === "horary") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setSystem(next);
     setTab(
       next === "vedic"
         ? "Birth chart"
@@ -756,8 +768,50 @@ export default function AstrologyStudio({ session, detectedCountry }) {
         menuOpen={menuOpen}
         setMenuOpen={setMenuOpen}
       />
-      <main className="astrology-studio">
-        {!chart ? (
+      <main className="astrology-studio qstudio">
+        <nav className="studio-system-tabs" aria-label="Astrology systems">
+              <button
+                className={system === "vedic" ? "active" : ""}
+                onClick={() => changeSystem("vedic")}
+              >
+                <span>01</span>
+                <b>Vedic Astrology</b>
+                <small>Charts, vargas, dashas and BNN</small>
+              </button>
+              <button
+                className={system === "western" ? "active" : ""}
+                onClick={() => changeSystem("western")}
+              >
+                <span>02</span>
+                <b>Western Astrology</b>
+                <small>Tropical wheel and insights</small>
+              </button>
+              <button
+                className={system === "astrocartography" ? "active" : ""}
+                onClick={() => changeSystem("astrocartography")}
+              >
+                <span>03</span>
+                <b>Astrocartography</b>
+                <small>World lines and locations</small>
+              </button>
+              <button
+                className={system === "compatibility" ? "active" : ""}
+                onClick={() => changeSystem("compatibility")}
+              >
+                <span>04</span>
+                <b>Compatibility</b>
+                <small>Synastry and Vedic matching</small>
+              </button>
+              <button
+                className={isHorary ? "active" : ""}
+                onClick={() => changeSystem("horary")}
+              >
+                <span>05</span>
+                <b>Horary</b>
+                <small>Cast a question chart</small>
+              </button>
+            </nav>
+        {isHorary ? <Horary /> : !chart ? (
           <section className="birth-entry">
             <div className="birth-intro">
               <span className="studio-kicker">PRECISION BIRTH CHARTS</span>
@@ -1073,40 +1127,7 @@ export default function AstrologyStudio({ session, detectedCountry }) {
                 )}
               </section>
             </div>
-            <nav className="studio-system-tabs" aria-label="Astrology systems">
-              <button
-                className={system === "vedic" ? "active" : ""}
-                onClick={() => changeSystem("vedic")}
-              >
-                <span>01</span>
-                <b>Vedic Astrology</b>
-                <small>Charts, vargas, dashas and BNN</small>
-              </button>
-              <button
-                className={system === "western" ? "active" : ""}
-                onClick={() => changeSystem("western")}
-              >
-                <span>02</span>
-                <b>Western Astrology</b>
-                <small>Tropical wheel and insights</small>
-              </button>
-              <button
-                className={system === "astrocartography" ? "active" : ""}
-                onClick={() => changeSystem("astrocartography")}
-              >
-                <span>03</span>
-                <b>Astrocartography</b>
-                <small>World lines and locations</small>
-              </button>
-              <button
-                className={system === "compatibility" ? "active" : ""}
-                onClick={() => changeSystem("compatibility")}
-              >
-                <span>04</span>
-                <b>Compatibility</b>
-                <small>Synastry and Vedic matching</small>
-              </button>
-            </nav>
+            
             <StudioAdvancedPanel
               chart={chart}
               system={system}
